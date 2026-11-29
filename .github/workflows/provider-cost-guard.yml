@@ -1,0 +1,30 @@
+name: Provider Registry and Cost Guard Tests
+
+on:
+  push:
+    branches:
+      - feature/provider-registry-cost-guard
+  pull_request:
+    paths:
+      - "src/providers/**"
+      - "src/cost/**"
+      - "tests/providers/**"
+      - "tests/cost/**"
+      - "docs/PROVIDER_REGISTRY_COST_GUARD.md"
+      - ".github/workflows/provider-cost-guard.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  provider-cost-guard:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run deterministic provider and budget tests
+        run: node --test tests/providers/*.test.mjs tests/cost/*.test.mjs
