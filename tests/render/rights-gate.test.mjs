@@ -44,7 +44,7 @@ test("rejects missing rights manifest", () => {
 });
 
 test("rejects assets without a matching rights record", () => {
-  const { job } = fixture({ rights: [{ asset_id: "different-asset" }] });
+  const { job, rights } = fixture({ rights: [{ asset_id: "different-asset" }] });
   assert.throws(() => validateRenderRequest(job, rights), { code: "ASSET_RIGHTS_MISSING" });
 });
 
