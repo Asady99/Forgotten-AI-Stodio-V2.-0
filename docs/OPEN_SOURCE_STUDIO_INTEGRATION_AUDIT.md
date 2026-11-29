@@ -59,6 +59,18 @@ Not selected for integration. Its license notice restricts paid distribution, ho
 7. Keep publishing separate: approval to render is not approval to publish.
 8. Use FFmpeg and independent QA for final assembly, captions, audio, duration, dimensions and output integrity.
 
+## Follow-up source review (2026-11-29)
+
+A deeper read-only inspection of the live staging Worker source and Cloudflare settings is recorded in `docs/STAGING_RUNNER_GAP_ANALYSIS.md`. Important verified corrections:
+
+- The Worker defines a `scheduled()` handler, but the live Worker schedules endpoint currently returns an empty array. There is no configured Cron Trigger.
+- The nine-stage pipeline is text-only. The stages called visual creation, voiceover and rendering explicitly prepare plans and do not create media.
+- The stage labels include Quality Control Agent and Final Review Agent, which are not in the confirmed production 14-agent roster; several production roles are not represented in the staging sequence.
+- The current runner calls Workers AI directly and has no deterministic fake-model provider. Do not execute the queued smoke job until a no-inference test seam exists.
+- Further MIT candidates: Motion Atlas (mock/real provider seam, ComfyUI queue/progress) and Aftertake (agent-facing MCP/editor/finishing architecture).
+- FlixML is confirmed AGPL-3.0; its README documents API-key enforcement disabled by default. It is architecture reference only unless licensing and deployment security are deliberately addressed.
+- Vidia Open Studio is confirmed AGPL-3.0-only. It is not selected for code reuse under the current approach.
+
 ## Files added on this branch
 
 - `schemas/render-job.v1.schema.json`: initial versioned GPU render payload schema.
