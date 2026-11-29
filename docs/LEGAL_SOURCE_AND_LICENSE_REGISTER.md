@@ -272,3 +272,16 @@ IPO Pakistan identifies literary works (including books, journals, lectures and 
 - Require human approval of factual sources, final script, rights manifest, AI disclosure decision and upload metadata.
 - For photorealistic AI reconstructions of real events/places, create a disclosure reminder and preserve the rationale in the project record.
 - Do not automatically publish. The existing owner approval remains mandatory.
+
+
+### Additional LTX-2.x terms verified from the full agreement
+
+The complete `LICENSE-2_x` text was reviewed through its Attachment A, not just the summary page. Additional conditions materially affect a documentary workflow:
+
+- Outputs must be expressly and intelligibly disclosed as machine-generated in context under Attachment A(5); this may be stricter than YouTube's minimum disclosure trigger.
+- The license prohibits non-consensual impersonation/deepfakes, knowingly deceptive false content, harmful personal-data disclosure, and bypassing watermarking/provenance/safety functions.
+- It prohibits using LTX-2.x in a product/service that directly competes with Lightricks' commercial offerings without a separate commercial license.
+- The license contains export/sanctions representations, New York governing-law/arbitration provisions, termination rights, and an incorporated Acceptable Use Policy that may be updated.
+- The agreement says LTX claims no rights in outputs except as set out in the agreement, but the user remains accountable for inputs, outputs and subsequent uses.
+
+Therefore LTX-2.5 is **not the default first model** for this project. Keep it as conditional research-only until the owner confirms the intended individual/YouTube monetization scenario, disclosure placement, competitive-product interpretation and all current Acceptable Use Policy restrictions with Lightricks or qualified counsel. Do not remove or bypass its provenance/safety features.
