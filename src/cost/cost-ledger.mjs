@@ -42,6 +42,9 @@ export class CostLedger {
   }
 
   totalMicros(filters = {}) {
+    if (!filters.kind || !["estimate","actual","adjustment"].includes(filters.kind)) {
+      throw new CostLedgerError("KIND_REQUIRED", "Specify estimate, actual or adjustment; do not combine estimates and actuals.");
+    }
     const total = this.entries(filters).reduce((sum, entry) => sum + entry.amountMicros, 0);
     if (!Number.isSafeInteger(total)) throw new CostLedgerError("COST_OVERFLOW", "Ledger total exceeds safe integer range.");
     return total;
@@ -49,8 +52,12 @@ export class CostLedger {
 
   summary(jobId) {
     const entries = this.entries({ jobId });
-    const total = entries.reduce((sum, entry) => sum + entry.amountMicros, 0);
-    if (!Number.isSafeInteger(total)) throw new CostLedgerError("COST_OVERFLOW", "Ledger total exceeds safe integer range.");
-    return { jobId, entryCount: entries.length, estimatedMicros: entries.filter(x => x.kind === "estimate").reduce((s,x) => s+x.amountMicros,0), actualMicros: entries.filter(x => x.kind === "actual").reduce((s,x) => s+x.amountMicros,0), totalMicros: total };
+    return {
+      jobId,
+      entryCount: entries.length,
+      estimatedMicros: this.totalMicros({ jobId, kind: "estimate" }),
+      actualMicros: this.totalMicros({ jobId, kind: "actual" }),
+      adjustmentMicros: this.totalMicros({ jobId, kind: "adjustment" })
+    };
   }
 }
