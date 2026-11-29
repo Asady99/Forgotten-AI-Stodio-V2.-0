@@ -243,3 +243,32 @@ Fail closed if a required license field is missing, unknown, expired, non-commer
 The schema `schemas/asset-license-record.v1.schema.json` now defines a versioned record for each software component, model, dataset, image, clip, audio track, font, voice and workflow. It requires provenance, SHA-256 identity, license evidence URL/hash, intended-use flags, and an explicit review status.
 
 The intended runtime rule is fail-closed: only `review.status = approved` may enter a real render package. `pending`, `conditional`, `blocked`, unknown terms, non-commercial-only assets on monetized jobs, or missing evidence must be rejected or held for human review. The schema has been fetched back from the feature branch and parsed successfully as JSON. It has not yet been wired into the Worker or validated with a JSON Schema validator in CI.
+
+
+## 12. Pakistan law and YouTube publishing checks
+
+### Pakistan copyright framework
+
+- **IPO Pakistan — Copyrights:** https://ipo.gov.pk/index.php/copyrights
+- **Pakistan Code — Copyright Ordinance, 1962 (official government PDF):** https://pakistancode.gov.pk/pdffiles/administrator5d255d1f44b50b65d6a3e87a2e0d3fee.pdf
+- **WIPO Lex text:** https://www.wipo.int/wipolex/en/legislation/details/3482
+
+IPO Pakistan identifies literary works (including books, journals, lectures and computer programs), artistic works (including photographs, maps, drawings and logos), cinematographic works, and sound recordings/musical works as copyright categories. The Ordinance includes ownership, assignment, terms and government-work provisions. Do not assume that a government-hosted item or an old publication is automatically free for all global reuse; inspect the current law, amendments, source rights statement and third-party components.
+
+### YouTube monetization and AI disclosure
+
+- **YouTube channel monetization policies:** https://support.google.com/youtube/answer/1311392
+  - YouTube's policy updated its wording in July 2025 to describe repetitive or mass-produced videos as “inauthentic content”.
+  - Highly repetitive template videos, minimally varied slideshows, scraped readings and content without original educational/creative value can be ineligible for monetization.
+  - AI assistance is not automatically disqualifying. The finished documentary must still demonstrate original research, commentary, meaningful editing, educational/entertainment value and the creator's contribution.
+- **Disclosing altered or synthetic content:** https://support.google.com/youtube/answer/14328491
+  - Disclose realistic AI-generated or meaningfully altered scenes, including a realistic event/place that did not happen, or a real person appearing to say/do something they did not.
+  - Non-realistic fantasy/animation and routine production assistance generally do not require the same disclosure. The policy examples are not exhaustive.
+  - Disclosure by itself does not make a video ineligible for monetization, but repeated failure to disclose can lead to labels or YPP penalties.
+
+### Required Forgotten AI Studio publishing controls
+
+- Add an originality/inauthentic-content review: compare each script and final cut against prior channel videos, flag templated/repetitive narration, repetitive scenes and low-value image slideshows.
+- Require human approval of factual sources, final script, rights manifest, AI disclosure decision and upload metadata.
+- For photorealistic AI reconstructions of real events/places, create a disclosure reminder and preserve the rationale in the project record.
+- Do not automatically publish. The existing owner approval remains mandatory.
