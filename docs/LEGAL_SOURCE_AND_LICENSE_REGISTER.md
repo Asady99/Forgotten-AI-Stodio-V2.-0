@@ -236,3 +236,10 @@ Fail closed if a required license field is missing, unknown, expired, non-commer
 - No asset packs imported.
 - No license acceptance performed on behalf of the user.
 - No real GPU job, paid compute, production deployment, publishing or merge to main performed.
+
+
+## 11. Machine-readable rights gate
+
+The schema `schemas/asset-license-record.v1.schema.json` now defines a versioned record for each software component, model, dataset, image, clip, audio track, font, voice and workflow. It requires provenance, SHA-256 identity, license evidence URL/hash, intended-use flags, and an explicit review status.
+
+The intended runtime rule is fail-closed: only `review.status = approved` may enter a real render package. `pending`, `conditional`, `blocked`, unknown terms, non-commercial-only assets on monetized jobs, or missing evidence must be rejected or held for human review. The schema has been fetched back from the feature branch and parsed successfully as JSON. It has not yet been wired into the Worker or validated with a JSON Schema validator in CI.
