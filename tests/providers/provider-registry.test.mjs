@@ -26,9 +26,12 @@ test("rejects API provider without HTTPS terms evidence", () => {
   assert.throws(() => new ProviderRegistry([provider({ mode: "api", apiExposure: "allowed" })]), { code: "MISSING_TERMS" });
 });
 
-test("does not route unknown-price providers", () => {
-  const registry = new ProviderRegistry([provider({ price: { status: "unknown" } })]);
-  assert.equal(registry.select({ capability: "text", intendedUse: "private", unit: "1k_tokens" }), null);
+test("does not route unknown-price or assumed-price providers by default", () => {
+  const unknown = new ProviderRegistry([provider({ price: { status: "unknown" } })]);
+  assert.equal(unknown.select({ capability: "text", intendedUse: "private", unit: "1k_tokens" }), null);
+  const assumed = new ProviderRegistry([provider({ price: { status: "known", unit: "1k_tokens", microsPerUnit: 0, basis: "assumption" } })]);
+  assert.equal(assumed.select({ capability: "text", intendedUse: "private", unit: "1k_tokens" }), null);
+  assert.equal(assumed.select({ capability: "text", intendedUse: "private", unit: "1k_tokens", allowAssumedPrices: true }).id, "mock-text");
 });
 
 test("does not route API providers by default or when resale is conditional", () => {
