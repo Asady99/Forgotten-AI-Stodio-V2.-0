@@ -82,9 +82,10 @@ export class ProviderRegistry {
       provider.status === "available" &&
       provider.capabilities.includes(capability) &&
       allowedModes.includes(provider.mode) &&
-      provider.rights[intendedUse === "client_work" ? "client_work" : intendedUse] === true &&
+      provider.rights[intendedUse] === true &&
       (provider.mode !== "api" || provider.apiExposure === "allowed") &&
       provider.price.status === "known" &&
+      (provider.price.basis !== "assumption" || criteria.allowAssumedPrices === true) &&
       typeof unit === "string" && provider.price.unit === unit &&
       provider.qualityScore >= minQuality
     );
