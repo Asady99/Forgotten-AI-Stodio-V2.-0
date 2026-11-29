@@ -17,11 +17,11 @@ Each provider record declares:
 - pricing status, billing unit, integer micro-USD rate and evidence basis;
 - HTTPS terms reference for API providers.
 
-Routing defaults to mock/local modes, requires a known unit price, matches billing units exactly, checks intended-use rights and selects the lowest eligible unit rate. Unknown pricing, conditional API exposure and unavailable providers are excluded. A caller must explicitly opt into API mode; no provider is called by this module.
+Routing defaults to mock/local modes, requires a known non-assumed unit price, matches billing units exactly, checks intended-use rights and selects the lowest eligible unit rate. Unknown/assumed pricing, conditional API exposure and unavailable providers are excluded unless an explicit development criterion allows an assumed price. A caller must explicitly opt into API mode; no provider is called by this module.
 
 ## Cost ledger
 
-Costs use integer micro-USD to avoid floating-point rounding. Estimates and actual usage are recorded separately with job/provider/capability/unit metadata. Unknown rates, mismatched units, invalid quantities and arithmetic overflow fail closed.
+Costs use integer micro-USD to avoid floating-point rounding. Estimates, actual usage and adjustments are recorded separately with job/provider/capability/unit metadata. Totals require an explicit entry kind so estimates and actuals cannot accidentally be added together. Unknown rates, mismatched units, invalid quantities and arithmetic overflow fail closed.
 
 ## Budget guard
 
