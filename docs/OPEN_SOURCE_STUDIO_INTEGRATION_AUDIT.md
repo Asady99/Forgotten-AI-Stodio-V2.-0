@@ -111,3 +111,13 @@ A detailed legal and asset-rights register is now maintained in `docs/LEGAL_SOUR
 - Smithsonian CC0, Library of Congress, Wikimedia Commons and NASA media each require item-level rights verification; a source website is not a blanket license.
 
 No code, models, assets or license acceptance were imported/performed by this review. The new register is a due-diligence record, not legal advice.
+
+
+## Legal and asset-rights gate (2026-11-29)
+
+- Full register: `docs/LEGAL_SOURCE_AND_LICENSE_REGISTER.md`.
+- Machine-readable record: `schemas/asset-license-record.v1.schema.json`.
+- The schema records provenance, SHA-256 hashes, exact license evidence, intended use (private/public/monetized/client), model metadata, dependency metadata and a human review status.
+- The schema JSON was fetched from GitHub and parsed successfully. It is not yet connected to the staging Worker or enforced by CI.
+- The legal register now includes Pakistan's Copyright Ordinance framework, YouTube's inauthentic/reused-content monetization rules, and realistic synthetic-content disclosure requirements.
+- No source code, models, model weights, fonts, music, archival media or voice files were copied into the project by this review. All candidate components remain research-only until individually pinned and approved.
