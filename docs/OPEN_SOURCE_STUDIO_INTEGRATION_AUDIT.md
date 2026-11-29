@@ -1,19 +1,24 @@
-# Open-source Studio Integration Audit (Initial)
+# Open-source Studio Integration Audit
 
 Date: 2026-11-29
 
 ## Purpose
 
-Extend Forgotten AI Studio V2.0 without replacing its existing 14-agent system, existing Cloudflare Workers, or D1 data. All integration work must preserve human approval before publication. No paid provider, GPU rental, or external API is enabled by this audit.
+Extend Forgotten AI Studio V2.0 without replacing its existing 14-agent system, Workers, or production D1 data. Preserve owner approval before publication. No paid provider, GPU rental, or external API is enabled by this audit.
 
-## Existing project baseline
+## Verified existing project baseline
 
-- Repository: `Asady99/Forgotten-AI-Stodio-V2.-0`
-- Existing frontend files inspected: `index.html`, `script.js`, `style.css`, `ai.js`.
-- `ai.js` currently posts a prompt to the existing AI Worker URL.
-- The current README describes the project as development in progress.
-- The `agents.js` path was not found on the default branch during this inspection; the live 14-agent API must be treated as the source of truth until its deployment/source mapping is verified.
-- No production code or Cloudflare configuration has been changed by this audit.
+- Repository: `Asady99/Forgotten-AI-Stodio-V2.-0`.
+- Frontend files inspected: `index.html`, `script.js`, `style.css`, `ai.js`. The current `ai.js` posts a prompt to the existing AI Worker.
+- The default-branch README describes the app as development in progress. `agents.js` was not found on the default branch during this inspection.
+- Live production D1 `forgotten-ai-studio-db` was read-only inspected: 14 active agent rows, 1 project, 13 pending tasks, 8 approval records, 7 scripts, 100 research records, and no completed video/voiceover records.
+- The 14 agents were read from D1 and confirmed active: Research; Topic and Trend; Fact Checking; Storytelling; Scriptwriting; Director and Storyboard; Visual Creation; Voiceover; Video Production; Thumbnail and Packaging; YouTube SEO; Upload and Scheduling; Analytics and Improvement; Crypto Intelligence.
+- Existing production Workers include `forgotten-ai-studio`, `forgotten-agents-api`, `forgotten-scripts-api`, `forgotten-approvals-api`, and a separate `forgotten-ai-studio-runner-staging`.
+- The staging runner binds Workers AI and a separate D1 database `forgotten-ai-studio-staging-db`; it is not bound to production D1.
+- The staging D1 already has durable queue tables, production jobs, job attempts, agent runs/outputs, production approvals, production assets, and queue triggers.
+- The staging runner implements a 9-step text-agent workflow ending at `awaiting_owner_approval`, uses Workers AI (default model `@cf/meta/llama-3.1-8b-instruct`), has no paid fallback, and exposes an authenticated internal tick endpoint. Its health route reports `configured_not_verified` rather than claiming a completed test.
+- Staging currently contains one disposable smoke job in `queued` state, one pending queue item, zero agent runs, zero outputs, and zero production approvals. It has not yet demonstrated a successful run.
+- No production Worker, production D1 record, or live deployment was changed by this audit.
 
 ## Candidate review
 
@@ -21,51 +26,61 @@ Extend Forgotten AI Studio V2.0 without replacing its existing 14-agent system, 
 
 Repository: https://github.com/06pratyush/ai-video-pipeline
 
-Potential role: a separately deployed GPU render worker for script-to-video jobs. Its documented stages include local LLM scene prompting, character/keyframe generation, Wan2.2 animation, Kokoro TTS, Whisper word timing, music, interpolation, and FFmpeg assembly.
+Potential role: isolated GPU render worker. Its documented pipeline uses Gemma via Ollama for scene prompts, FLUX keyframes/character sheets, Wan2.2 animation via ComfyUI, Kokoro TTS, Whisper word timing, music, RIFE interpolation, optional upscaling, and FFmpeg assembly.
 
-The repository's application code is MIT licensed. Preserve its copyright and license notice if any code is copied. Model weights and bundled dependencies have separate licenses; notably FLUX.1 Kontext dev is marked non-commercial, while the repository documents a commercial-friendly Schnell path. The README reports a minimum of NVIDIA 8GB VRAM, 16GB RAM, and about 45GB free disk. These are project-reported requirements, not independently benchmarked by Forgotten AI Studio.
+The application is MIT licensed; preserve the copyright and license notice if code is copied. Model weights and bundled dependencies have separate licenses. FLUX.1 Kontext dev is marked non-commercial; the repository documents a Schnell path as the commercial-friendly option. Its README reports minimum NVIDIA 8GB VRAM, 16GB RAM and 45GB free disk. These are project-reported requirements, not independently tested by Forgotten AI Studio.
 
-Integration decision: promising candidate for a remote GPU worker, subject to a clean install, security review, API wrapper, model-license review, and end-to-end render test. Do not embed its desktop UI into the main app.
+Decision: promising GPU worker candidate, subject to a clean install, security review, API wrapper, model-license review, and real end-to-end render test. Do not embed its desktop UI in the main app.
 
 ### OpenMontage — AGPL-3.0
 
 Repository: https://github.com/OpenMontageInc/OpenMontage
 
-Potential role: research-to-render orchestration patterns, stage contracts, production pipelines, review gates, source tracking, and render QA.
+Potential role: study its production pipeline contracts, research/source handling, review gates, provider selection, asset provenance and render QA.
 
-The repository is AGPL-3.0. Network use of a modified AGPL program can trigger source-offer obligations to users interacting with it. Do not copy its code into the proprietary/current Cloudflare app until the distribution and source-sharing implications are deliberately accepted. Prefer studying its workflow contracts and independently implementing compatible interfaces, or keeping an unmodified/modified AGPL service isolated with required notices and source availability.
+AGPL-3.0 permits modification and reuse under its terms, but network interaction with a modified AGPL program can trigger source-offer obligations. Do not copy its code into the current Cloudflare app until the source-sharing implications are deliberately accepted. Prefer independently implementing compatible interfaces, or isolating an AGPL service with required notices and source availability.
 
-Its README documents Python, FFmpeg, Node.js and an AI coding assistant prerequisite. It also documents optional local video models and no-key archival/stock-footage paths. These are README claims pending our own runtime tests.
+The README requires Python, FFmpeg, Node.js and an AI coding assistant. It documents optional local video models and no-key archival/stock-footage paths. These claims require runtime validation.
 
 ### Maestro — restricted non-commercial evaluation license
 
 Repository: https://github.com/Blizaine/Maestro
 
-Not selected for integration. Its repository license notice restricts paid distribution, hosted services, APIs, backend/automated services and integrations. It is not suitable as a component of the Forgotten AI Studio service without separate written permission/licensing.
+Not selected for integration. Its license notice restricts paid distribution, hosted services, APIs, backend/automated services and integrations. Do not use it as a Forgotten AI Studio service component without separate written permission/licensing.
 
-## Proposed architecture
+## Architecture decision
 
-1. Keep Forgotten AI Studio / Cloudflare as the control plane: projects, users, agent orchestration, task queue, approvals, audit trail and output metadata.
-2. Define a versioned render-job contract (JSON) between the existing agents and a remote GPU worker.
-3. Run generation in an isolated GPU worker. The worker downloads only allowlisted, license-reviewed model assets and reports progress/results to the control plane.
-4. Keep research/source citations, FACT / LEGEND / DRAMATIZED labels, scene emotion maps and user approval in the existing agent workflow.
-5. Use FFmpeg and an independently maintained export/QA stage for final assembly, captions, audio checks, dimensions, and output validation.
-6. Add provider/model adapters so one model can be replaced without changing the 14-agent orchestration.
+1. Keep the current 14-agent production control plane and production D1 as the source of truth.
+2. Treat the existing staging durable queue/agent runner as a pre-existing component to test and improve, not as a new system to duplicate.
+3. Keep the staging runner and its staging D1 isolated from production until its smoke job passes and its stage outputs are reviewed.
+4. Add a separate GPU render worker after the existing text/creative workflow. The GPU worker receives only a validated, owner-approved render package.
+5. Use an independently maintained adapter and a versioned JSON contract between the agent control plane and GPU worker.
+6. Keep research citations, FACT / LEGEND / DRAMATIZED labels, emotion maps and owner approvals in the control plane.
+7. Keep publishing separate: approval to render is not approval to publish.
+8. Use FFmpeg and independent QA for final assembly, captions, audio, duration, dimensions and output integrity.
+
+## Files added on this branch
+
+- `schemas/render-job.v1.schema.json`: initial versioned GPU render payload schema.
+- `docs/RENDER_WORKER_CONTRACT.md`: worker lifecycle and safety contract.
+- This audit document.
+
+The schema/contract are design artifacts only; no render worker endpoint currently consumes them. They must be reconciled with the existing staging job schema before implementation.
 
 ## Safety and release gates
 
-- No publishing without explicit human approval.
-- No API keys, credentials, or private tokens in source code or logs.
-- Verify every model, voice, music and footage license separately from the application license.
-- Do not claim a component is integrated or working until an automated smoke test and a real sample render pass.
-- Do not rent or start a paid GPU instance without explicit user approval of the provider, GPU type, budget and billing period.
-- Integrate via a feature branch and draft PR; do not merge into the default branch until tests pass and the user approves.
+- No publishing without explicit recorded owner approval.
+- No secrets in source code, payloads or logs.
+- Review every model, voice, music, font and footage license separately.
+- Do not claim integration or functionality until automated tests and a real sample render pass.
+- Do not rent/start a paid GPU instance without explicit approval of provider, GPU class, spending cap and billing period.
+- Keep work on a feature branch and use a draft PR. Do not merge to the default branch until tests pass and the user approves.
 
-## Next implementation sequence
+## Next sequence
 
-1. Verify the live 14-agent API and map its agent IDs to the repository/deployment source.
-2. Inspect current Worker routes, D1 schema, authentication and queue behavior.
-3. Add the render-job schema and worker adapter behind a disabled feature flag.
-4. Build a mock worker test before connecting a GPU.
-5. Deploy the GPU worker only after the user selects and approves a rental budget.
-6. Run a short sample documentary render, inspect video/audio/subtitles, then enable the feature for real projects.
+1. Reconcile the existing staging runner, staging D1 schema and live 14-agent production API.
+2. Run the disposable staging smoke job only after confirming its intended test effect and resource usage.
+3. Add a mock GPU worker and test job-to-result flow without renting a GPU.
+4. Connect the MIT AI Video Studio render engine behind an isolated adapter after license and security review.
+5. Deploy to a GPU rental only after explicit budget/provider approval.
+6. Render and inspect a short documentary sample before enabling real projects.
