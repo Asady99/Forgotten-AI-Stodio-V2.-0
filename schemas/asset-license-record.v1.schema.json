@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgotten-ai-studio.local/schemas/asset-license-record.v1.schema.json",
+  "title": "Forgotten AI Studio Asset and Model Rights Record",
+  "description": "Fail-closed provenance and rights record for every model, voice, font, music, image, video, dataset, workflow or software component used in a production job.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "record_version",
+    "asset_id",
+    "asset_type",
+    "origin",
+    "license",
+    "intended_use",
+    "review"
+  ],
+  "properties": {
+    "record_version": {
+      "const": "1.0"
+    },
+    "asset_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 160
+    },
+    "asset_type": {
+      "enum": [
+        "software",
+        "model_weights",
+        "model_code",
+        "dataset",
+        "image",
+        "video",
+        "audio",
+        "music",
+        "sound_effect",
+        "font",
+        "voice",
+        "workflow",
+        "other"
+      ]
+    },
+    "origin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_name",
+        "source_url",
+        "retrieved_at",
+        "sha256"
+      ],
+      "properties": {
+        "source_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "retrieved_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revision": {
+          "type": "string"
+        },
+        "file_name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "creator_or_rightsholder": {
+          "type": "string"
+        },
+        "upstream_repository": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identifier",
+        "license_url",
+        "evidence_sha256",
+        "commercial_use",
+        "redistribution",
+        "derivatives"
+      ],
+      "properties": {
+        "identifier": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "evidence_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "notice_file": {
+          "type": "string"
+        },
+        "notice_required": {
+          "type": "boolean",
+          "default": true
+        },
+        "attribution_text": {
+          "type": "string"
+        },
+        "commercial_use": {
+          "enum": [
+            "allowed",
+            "not_allowed",
+            "conditional",
+            "unknown"
+          ]
+        },
+        "redistribution": {
+          "enum": [
+            "allowed",
+            "not_allowed",
+            "conditional",
+            "unknown"
+          ]
+        },
+        "derivatives": {
+          "enum": [
+            "allowed",
+            "not_allowed",
+            "conditional",
+            "unknown"
+          ]
+        },
+        "share_alike": {
+          "type": "boolean"
+        },
+        "non_commercial": {
+          "type": "boolean"
+        },
+        "no_derivatives": {
+          "type": "boolean"
+        },
+        "territory": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "additional_terms_url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
+    "intended_use": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "private_use",
+        "public_release",
+        "monetized_content",
+        "client_work"
+      ],
+      "properties": {
+        "private_use": {
+          "type": "boolean"
+        },
+        "public_release": {
+          "type": "boolean"
+        },
+        "monetized_content": {
+          "type": "boolean"
+        },
+        "client_work": {
+          "type": "boolean"
+        },
+        "distribution_of_model_or_asset": {
+          "type": "boolean"
+        },
+        "fine_tuning_or_derivative_transfer": {
+          "type": "boolean"
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "reviewed_at",
+        "reviewer",
+        "reason"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "approved",
+            "blocked",
+            "conditional",
+            "pending"
+          ]
+        },
+        "reviewed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        },
+        "legal_escalation_required": {
+          "type": "boolean"
+        },
+        "evidence_location": {
+          "type": "string"
+        }
+      }
+    },
+    "model_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "model_id": {
+          "type": "string"
+        },
+        "model_revision": {
+          "type": "string"
+        },
+        "base_model_id": {
+          "type": "string"
+        },
+        "weights_sha256": {
+          "type": "string",
+          "pattern": "^[a-fA-F0-9]{64}$"
+        },
+        "model_card_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "inference_code_license": {
+          "type": "string"
+        },
+        "weights_license": {
+          "type": "string"
+        }
+      }
+    },
+    "dependency_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "package_name": {
+          "type": "string"
+        },
+        "package_version": {
+          "type": "string"
+        },
+        "package_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "sbom_component_id": {
+          "type": "string"
+        },
+        "transitive_dependencies_reviewed": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

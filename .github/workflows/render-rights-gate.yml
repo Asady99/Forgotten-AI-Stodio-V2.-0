@@ -1,0 +1,24 @@
+name: Render Rights Gate Tests
+
+on:
+  push:
+    branches:
+      - feature/open-source-studio-integration-audit
+  pull_request:
+    paths:
+      - "src/render/**"
+      - "tests/render/**"
+      - ".github/workflows/render-rights-gate.yml"
+
+jobs:
+  rights-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run deterministic tests
+        run: node --test tests/render/*.test.mjs

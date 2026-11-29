@@ -1,0 +1,340 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forgotten-ai-studio.local/schemas/render-job.v1.schema.json",
+  "title": "Forgotten AI Studio Render Job",
+  "description": "Versioned contract between the 14-agent control plane and an isolated GPU render worker.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "project_id",
+    "created_at",
+    "approval",
+    "content",
+    "output",
+    "assets"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "job_id": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 128
+    },
+    "project_id": {
+      "type": [
+        "string",
+        "integer"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "approval_id",
+        "approved_by",
+        "approved_at"
+      ],
+      "properties": {
+        "status": {
+          "const": "approved"
+        },
+        "approval_id": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "approved_by": {
+          "type": "string",
+          "minLength": 1
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "content": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "language",
+        "format",
+        "script",
+        "scenes"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "default": "en"
+        },
+        "format": {
+          "enum": [
+            "documentary",
+            "short",
+            "feature_film",
+            "explainer",
+            "other"
+          ]
+        },
+        "script": {
+          "type": "string",
+          "minLength": 1
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "title",
+              "url"
+            ],
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "publisher": {
+                "type": "string"
+              },
+              "accessed_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "scenes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scene_id",
+              "narration",
+              "visual_prompt",
+              "truth_label",
+              "emotion",
+              "duration_seconds"
+            ],
+            "properties": {
+              "scene_id": {
+                "type": "string"
+              },
+              "narration": {
+                "type": "string"
+              },
+              "visual_prompt": {
+                "type": "string"
+              },
+              "truth_label": {
+                "enum": [
+                  "FACT",
+                  "LEGEND",
+                  "DRAMATIZED"
+                ]
+              },
+              "emotion": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "intensity"
+                ],
+                "properties": {
+                  "name": {
+                    "enum": [
+                      "wonder",
+                      "suspense",
+                      "dread",
+                      "love",
+                      "awe",
+                      "calm",
+                      "urgency",
+                      "sadness",
+                      "hope"
+                    ]
+                  },
+                  "intensity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10
+                  }
+                }
+              },
+              "duration_seconds": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "character_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "voice_id": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "output": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "container",
+        "resolution",
+        "aspect_ratio",
+        "frame_rate",
+        "format"
+      ],
+      "properties": {
+        "container": {
+          "const": "mp4"
+        },
+        "resolution": {
+          "enum": [
+            "720p",
+            "1080p",
+            "1440p",
+            "4k"
+          ]
+        },
+        "aspect_ratio": {
+          "enum": [
+            "16:9",
+            "9:16",
+            "1:1",
+            "4:5"
+          ]
+        },
+        "frame_rate": {
+          "enum": [
+            24,
+            25,
+            30,
+            48,
+            50,
+            60
+          ]
+        },
+        "format": {
+          "const": "h264"
+        }
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset_id",
+          "kind",
+          "source",
+          "license",
+          "attribution_required"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "image",
+              "video",
+              "audio",
+              "font",
+              "model",
+              "voice"
+            ]
+          },
+          "source": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "attribution_required": {
+            "type": "boolean"
+          },
+          "attribution_text": {
+            "type": "string"
+          },
+          "commercial_use_allowed": {
+            "type": "boolean"
+          },
+          "notes": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "render_preferences": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "visual_style": {
+          "type": "string"
+        },
+        "music_mood": {
+          "type": "string"
+        },
+        "subtitle_style": {
+          "type": "string"
+        },
+        "character_consistency": {
+          "type": "boolean"
+        },
+        "quality_preset": {
+          "enum": [
+            "draft",
+            "standard",
+            "high",
+            "maximum"
+          ]
+        }
+      }
+    },
+    "callback": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "progress_url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "result_url": {
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    }
+  }
+}
