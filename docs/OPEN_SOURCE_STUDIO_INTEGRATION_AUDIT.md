@@ -121,3 +121,16 @@ No code, models, assets or license acceptance were imported/performed by this re
 - The schema JSON was fetched from GitHub and parsed successfully. It is not yet connected to the staging Worker or enforced by CI.
 - The legal register now includes Pakistan's Copyright Ordinance framework, YouTube's inauthentic/reused-content monetization rules, and realistic synthetic-content disclosure requirements.
 - No source code, models, model weights, fonts, music, archival media or voice files were copied into the project by this review. All candidate components remain research-only until individually pinned and approved.
+
+
+## Original implementation started: deterministic render rights gate
+
+A project-owned implementation has now been added on this feature branch:
+
+- `src/render/rights-gate.mjs` validates owner render approval, a per-render rights manifest, asset/source checksums, license-evidence hashes, review status and intended-use compatibility.
+- Monetized jobs fail closed if any asset is marked non-commercial or its commercial permission is conditional, unknown or not allowed.
+- `MockRenderProvider` returns only a deterministic mock descriptor. It does not create an MP4, call Workers AI, access a GPU, make network requests or incur inference charges.
+- `tests/render/rights-gate.test.mjs` covers approved and rejected paths using Node's built-in test runner.
+- `.github/workflows/render-rights-gate.yml` runs the focused test suite on relevant pull requests and feature-branch pushes.
+
+This is the first executable vertical slice, not a complete render engine. The gate is a focused policy validator, not a full JSON Schema 2020-12 implementation. It is not yet connected to the live staging runner or production API. CI results must be checked before describing the tests as passing.
