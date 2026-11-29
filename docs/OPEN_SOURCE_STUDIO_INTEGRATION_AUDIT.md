@@ -96,3 +96,18 @@ The schema/contract are design artifacts only; no render worker endpoint current
 4. Connect the MIT AI Video Studio render engine behind an isolated adapter after license and security review.
 5. Deploy to a GPU rental only after explicit budget/provider approval.
 6. Render and inspect a short documentary sample before enabling real projects.
+
+
+## Legal source register added (2026-11-29)
+
+A detailed legal and asset-rights register is now maintained in `docs/LEGAL_SOURCE_AND_LICENSE_REGISTER.md`. It distinguishes repository code licenses from model-weight terms, runtime dependencies, fonts/music/footage, and the rights in generated outputs. It records the key decisions:
+
+- Preferred candidates for further testing: Motion Atlas (MIT), Aftertake (MIT), AI Video Studio application code (MIT), FireRed-OpenStoryline code (Apache-2.0), Whisper (MIT), Kokoro-82M weights (Apache-2.0), Wan 2.2 TI2V 5B weights (Apache-2.0).
+- ComfyUI is GPL-3.0; keep it isolated and do not copy its source into the app without a GPL review.
+- FlixML and Vidia are AGPL; architecture reference only under the current licensing strategy.
+- XTTS-v2 weights/outputs are CPML non-commercial-only; exclude from monetized publishing.
+- LTX-2.5 weights use the separate LTX-2.x Community License, not Apache-2.0. Individual monetized creator use needs confirmation before production.
+- FFmpeg is LGPL-2.1-or-later by default; optional GPL/nonfree components alter compliance.
+- Smithsonian CC0, Library of Congress, Wikimedia Commons and NASA media each require item-level rights verification; a source website is not a blanket license.
+
+No code, models, assets or license acceptance were imported/performed by this review. The new register is a due-diligence record, not legal advice.
